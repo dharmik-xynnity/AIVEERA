@@ -13,6 +13,11 @@ export function getAppSecret(): string {
     cachedSecret = process.env.AUTH_SECRET;
     return cachedSecret;
   }
+  // Serverless deployments have a read-only filesystem and no shared disk, so a
+  // per-instance file secret would crash or silently split sessions across instances.
+  if (process.env.NODE_ENV === "production" && !process.env.AIVIRA_DATA_DIR) {
+    throw new Error("AUTH_SECRET must be set to at least 32 characters in production.");
+  }
   const dir = path.resolve(process.env.AIVIRA_DATA_DIR ?? path.join(process.cwd(), "data"));
   const file = path.join(dir, ".secret");
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
