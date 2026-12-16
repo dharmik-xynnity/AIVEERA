@@ -16,6 +16,18 @@ const nextConfig: NextConfig = {
   // lets a build run next to a dev server (NEXT_DIST_DIR=.next-build npm run build)
   distDir: process.env.NEXT_DIST_DIR || ".next",
   serverExternalPackages: ["exceljs", "nodemailer", "pg"],
+  // The PDF/OG-image font loaders build @fontsource paths at runtime, so the tracer copies every font package into
+  // each server function (over Vercel's 250 MB limit). The server only reads unicode.json and .woff files; the
+  // .woff2/.css files are for the browser and are already bundled as static assets.
+  outputFileTracingExcludes: {
+    "/**": [
+      "./node_modules/@fontsource/**/*.woff2",
+      "./node_modules/@fontsource/**/*.{css,scss}",
+      "./docs/**",
+      "./assets/**",
+      "./.next-build/**",
+    ],
+  },
   experimental: { serverActions: { bodySizeLimit: "8mb" } },
   async headers() {
     return [
