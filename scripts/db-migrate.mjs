@@ -49,7 +49,8 @@ const SCRIPTS = [
   { file: "032_lms_integrations.sql" },
   { file: "033_legal_documents.sql" },
   { file: "034_plan_lifecycle.sql" },
-  { file: "035_plan_listing.sql" }
+  { file: "035_plan_listing.sql" },
+  { file: "036_super_admin.sql" }
 ];
 
 const args = new Set(process.argv.slice(2));

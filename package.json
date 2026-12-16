@@ -19,7 +19,6 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:migrate-dry": "node scripts/db-migrate-dry.mjs",
     "db:generate-seed": "npx tsx scripts/generate-seed-sql.ts",
-    "admin:create": "node scripts/create-super-admin.mjs",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest"

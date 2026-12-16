@@ -59,7 +59,7 @@ The schema and seed data live in `db/postgres/` and are applied in order by `npm
 | `npm run db:migrate-dry` | Check the migrations without changing the database: every file is listed in `db-migrate.mjs`, all files apply to an empty database (twice, to prove they are idempotent), and the pending files apply to a copy of `DATABASE_URL` made with `pg_dump`. Scratch databases are dropped afterwards. Options: `--schema-only` (copy the schema without data), `--skip-copy`, `--no-demo` |
 | `npm run db:reset` | **Development only.** Remove every table and rebuild from the files above (refuses non-local databases and `NODE_ENV=production`) |
 | `npm run db:generate-seed` | Regenerate `003`/`004` from `src/lib/defaults.ts` and the demo account list |
-| `npm run admin:create -- --email <address> [--name "<name>"]` | Create a platform super administrator (the only way to get one in a database migrated with `--no-demo`). The password comes from `AIVEERA_ADMIN_PASSWORD` or a hidden prompt, never the command line. `--reset-password` gives an existing super admin a new password and signs out their sessions. Recorded in the audit log |
+| (migration `036_super_admin.sql`) | Creates the platform super administrator `super.admin@aiveera.ai` in every database, including ones migrated with `--no-demo`. Skipped if that account already exists. MFA is set up at first sign-in |
 | `npm run lint` / `npm run lint:fix` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` / `npm run test:watch` | Vitest unit tests in `tests/` |
 
@@ -95,8 +95,7 @@ Precedence, as in Next.js (the scripts in `scripts/` follow it too): real enviro
 export NODE_ENV=production                      # loads .env.production (+ .env.production.local)
 npm ci
 npm run db:migrate-dry                          # against a copy of the database
-npm run db:migrate -- --no-demo                 # no demo accounts
-npm run admin:create -- --email <admin address> # asks for the password; MFA is set up at first sign-in
+npm run db:migrate -- --no-demo                 # no demo accounts; 036 creates super.admin@aiveera.ai
 npm run build && npm start                      # health check: GET /api/health
 ```
 
