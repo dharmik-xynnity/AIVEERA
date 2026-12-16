@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+data/*.json
+data/.secret
+.env
+.env.local
+*.tsbuildinfo
+
+# local tooling
+.claude/
+data/archives/
+.next-build
+
+# local env overrides and secrets (.env.development / .env.production are committed, without secrets)
+.env*.local

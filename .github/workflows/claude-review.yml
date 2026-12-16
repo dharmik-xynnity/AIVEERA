@@ -1,0 +1,52 @@
+# Claude reviews pull requests and posts one comment with its findings.
+#
+# Runs when a PR is opened, reopened or marked ready for review (not on every push, to save usage),
+# and again whenever a team member comments "@claude review" on the PR.
+#
+# Uses a Claude subscription token (no API billing): run `claude setup-token` and save the result
+# as the repository secret CLAUDE_CODE_OAUTH_TOKEN. The Claude GitHub App must be installed on the repo.
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude review
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       contains(github.event.comment.body, '@claude review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Temporary: prints Claude's full output (including sign-in errors) in the Actions log.
+          # Remove once reviews run reliably: the log then holds Claude's whole conversation.
+          show_full_output: true
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number || github.event.issue.number }} in ${{ github.repository }}.
+            Read REVIEW.md first and follow its rules.
+            Use `gh pr view` and `gh pr diff` to see the change, and read the repository files as needed.
+            If you reviewed this PR before, read your earlier comments and say what was fixed since.
+            Post exactly one comment with `gh pr comment`, in the format REVIEW.md describes.
+            Report only real problems. When there are none, say it is ready to merge.
+          claude_args: '--max-turns 30 --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),Read,Grep,Glob"'
